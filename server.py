@@ -127,7 +127,8 @@ class DarrenWatcher:
     def _on_message(self, ws, buf):
         try:
             msg = json.loads(buf)
-        except Exception:
+        except Exception as e:
+            print(f'WebSocket message parse error: {e}', flush=True)
             return
 
         resource = msg.get('resource', '')
@@ -180,7 +181,7 @@ class DarrenWatcher:
 def watch_darren():
     cfg = load_config()
     host = cfg['host']
-    psk_bytes = urlsafe_b64decode(cfg['key'] + '===')
+    psk_bytes = urlsafe_b64decode(cfg['key'] + '=' * (-len(cfg['key']) % 4))
 
     while True:
         try:
