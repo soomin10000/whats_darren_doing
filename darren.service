@@ -1,0 +1,14 @@
+[Unit]
+Description=What's Darren Doing? dishwasher monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=simon
+WorkingDirectory=/home/simon/projects/whats_darren_doing
+ExecStart=/usr/bin/python3 server.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

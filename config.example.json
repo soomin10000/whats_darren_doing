@@ -1,0 +1,6 @@
+{
+  "host": "192.168.1.222",
+  "client_id": "<64-char hex PSK from Home Connect pairing>",
+  "server_port": 8193,
+  "poll_interval": 5
+}
