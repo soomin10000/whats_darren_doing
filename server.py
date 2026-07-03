@@ -7,7 +7,7 @@ import ssl
 import threading
 import time
 from base64 import urlsafe_b64decode
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import websocket
 
@@ -228,6 +228,6 @@ if __name__ == '__main__':
     cfg = load_config()
     port = cfg.get('server_port', 8193)
     threading.Thread(target=watch_darren, daemon=True).start()
-    srv = HTTPServer(('0.0.0.0', port), Handler)
+    srv = ThreadingHTTPServer(('0.0.0.0', port), Handler)
     print(f"What's Darren Doing? running on http://0.0.0.0:{port}")
     srv.serve_forever()

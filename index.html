@@ -1,539 +1,466 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>What's Darren Doing?</title>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's Darren Doing?</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #23262b;
+    --panel: #2f333a;
+    --panel-light: #3a3f47;
+    --ink: #d5d8dc;
+    --ink-dim: #969ba3;
+    --ink-faint: #666b73;
+    --glass: #0a0f12;
+    --water: #6fc3e8;
+    --water-bright: #cdeeff;
+    --steam: #eef2f4;
+    --warm: #f2b134;
+    --error: #f07b6e;
+    --font-panel: ui-sans-serif, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    --font-voice: 'Playfair Display', Georgia, serif;
+  }
 
-    :root {
-      --sky:       #1c3560;
-      --horizon:   #c9945a;
-      --ground:    #7a4a28;
-      --parchment: #f5e6c8;
-      --gold:      #e8c547;
-      --amber:     #c49a2a;
-      --shadow:    #2c1a0e;
-      --card-bg:   rgba(44, 26, 14, 0.72);
-    }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html, body {
-      height: 100%;
-      overflow: hidden;
-    }
+  body {
+    background: var(--bg);
+    background-image: repeating-linear-gradient(125deg, rgba(255,255,255,0.014) 0px, rgba(255,255,255,0.014) 1px, transparent 1px, transparent 3px);
+    color: var(--ink);
+    font-family: var(--font-panel);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 1.6rem 1.2rem 2.2rem;
+    -webkit-font-smoothing: antialiased;
+  }
 
-    body {
-      font-family: 'IM Fell English', Georgia, serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 1.5rem;
-      padding: 1rem;
-      position: relative;
-      /* Dalí desert sky — deep indigo above, ochre at horizon, burnt sienna below */
-      background: linear-gradient(
-        180deg,
-        #1c3560  0%,
-        #2e5490  18%,
-        #6b8fba  32%,
-        #c9945a  52%,
-        #a0632a  62%,
-        #7a4a28  72%,
-        #4a2a10  100%
-      );
-    }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-    /* Flat desert plain */
-    body::after {
-      content: '';
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      height: 28vh;
-      background: linear-gradient(180deg, #7a4a28 0%, #3a1e08 100%);
-      z-index: 0;
-    }
+  a.home { align-self: flex-start; color: var(--ink-faint); font-size: 0.68rem; letter-spacing: 0.14em; text-decoration: none; text-transform: uppercase; margin-bottom: 0.6rem; }
+  a.home:hover { color: var(--ink-dim); }
 
-    /* Horizon shadow line */
-    body::before {
-      content: '';
-      position: fixed;
-      bottom: 27.5vh; left: 0; right: 0;
-      height: 3px;
-      background: rgba(0,0,0,0.35);
-      box-shadow: 0 4px 24px rgba(0,0,0,0.4);
-      z-index: 1;
-    }
+  header { text-align: center; margin-bottom: 1.1rem; }
+  h1 {
+    font-size: clamp(1.1rem, 3vw, 1.4rem); font-weight: 700; letter-spacing: 0.02em;
+    color: var(--ink);
+  }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    margin-top: 0.55rem; padding: 0.28rem 0.9rem; border-radius: 999px;
+    font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+    background: var(--panel); border: 1px solid var(--panel-light); color: var(--ink-dim);
+    transition: color .5s, border-color .5s, background .5s;
+  }
+  .status-pill .lamp { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-faint); }
+  .status-pill.running { color: var(--water-bright); border-color: color-mix(in srgb, var(--water) 50%, var(--panel-light)); }
+  .status-pill.running .lamp { background: var(--water); box-shadow: 0 0 8px 2px color-mix(in srgb, var(--water) 70%, transparent); animation: blink 1.6s ease-in-out infinite; }
+  .status-pill.finished { color: var(--warm); border-color: color-mix(in srgb, var(--warm) 50%, var(--panel-light)); }
+  .status-pill.finished .lamp { background: var(--warm); box-shadow: 0 0 8px 2px color-mix(in srgb, var(--warm) 70%, transparent); }
+  .status-pill.error { color: var(--error); border-color: color-mix(in srgb, var(--error) 50%, var(--panel-light)); }
+  .status-pill.error .lamp { background: var(--error); box-shadow: 0 0 8px 2px color-mix(in srgb, var(--error) 70%, transparent); animation: blink 0.8s ease-in-out infinite; }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
 
-    /* ── Title ──────────────────────────────────────── */
-    h1 {
-      position: relative;
-      z-index: 10;
-      font-family: 'Playfair Display', Georgia, serif;
-      font-weight: 400;
-      font-style: italic;
-      font-size: clamp(1.4rem, 4vw, 2.2rem);
-      color: var(--parchment);
-      text-align: center;
-      letter-spacing: 3px;
-      text-shadow: 2px 4px 12px rgba(0,0,0,0.6);
-      transform: skew(-2deg);
-    }
+  main { width: 100%; max-width: 460px; display: flex; flex-direction: column; align-items: center; }
 
-    /* ── Main card — organic blob ───────────────────── */
-    .card {
-      position: relative;
-      z-index: 10;
-      background: var(--card-bg);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(232, 197, 71, 0.25);
-      box-shadow: 0 8px 48px rgba(0,0,0,0.5), inset 0 1px 0 rgba(232,197,71,0.1);
-      border-radius: 60% 40% 55% 45% / 50% 45% 55% 50%;
-      padding: 2.5rem 3rem 2rem;
-      max-width: 400px;
-      width: 92%;
-      text-align: center;
-      animation: breathe 10s ease-in-out infinite;
-    }
+  /* ── Porthole ── */
+  .porthole-wrap { position: relative; width: 300px; height: 300px; margin-bottom: 0.4rem; }
 
-    @keyframes breathe {
-      0%,100% { border-radius: 60% 40% 55% 45% / 50% 45% 55% 50%; }
-      20%      { border-radius: 45% 55% 42% 58% / 54% 46% 54% 46%; }
-      40%      { border-radius: 55% 45% 60% 40% / 44% 56% 46% 54%; }
-      60%      { border-radius: 48% 52% 48% 52% / 56% 44% 56% 44%; }
-      80%      { border-radius: 58% 42% 52% 48% / 48% 52% 48% 52%; }
-    }
+  .steam { position: absolute; top: -6px; left: 50%; width: 140px; height: 90px; transform: translateX(-50%); pointer-events: none; z-index: 5; opacity: 0; transition: opacity 1s; }
+  .steam.active { opacity: 1; }
+  .steam span {
+    position: absolute; bottom: 0; width: 26px; height: 26px; border-radius: 50%;
+    background: radial-gradient(circle, var(--steam) 0%, transparent 72%);
+    filter: blur(3px); opacity: 0;
+    animation: rise 4.5s ease-in infinite;
+  }
+  .steam span:nth-child(1) { left: 18px;  animation-delay: 0s; }
+  .steam span:nth-child(2) { left: 55px;  width: 32px; height: 32px; animation-delay: -1.5s; }
+  .steam span:nth-child(3) { left: 92px;  animation-delay: -3s; }
+  @keyframes rise {
+    0%   { transform: translateY(0) scale(0.7);   opacity: 0; }
+    20%  { opacity: 0.5; }
+    100% { transform: translateY(-70px) scale(1.3); opacity: 0; }
+  }
 
-    /* ── State badge ────────────────────────────────── */
-    .badge {
-      display: inline-block;
-      padding: 0.2rem 1.1rem;
-      border-radius: 20px;
-      font-family: 'Playfair Display', serif;
-      font-style: italic;
-      font-size: 0.8rem;
-      letter-spacing: 1px;
-      margin-bottom: 1.4rem;
-      transition: background 0.6s, color 0.6s, border-color 0.6s;
-    }
-    .badge-running  { background: rgba(232,197,71,0.15); color: #e8c547; border: 1px solid rgba(232,197,71,0.45); animation: glow-gold 2.5s ease-in-out infinite; }
-    .badge-finished { background: rgba(127,176,105,0.15); color: #9fd07f; border: 1px solid rgba(127,176,105,0.45); }
-    .badge-error    { background: rgba(192,57,43,0.18); color: #e85c4a; border: 1px solid rgba(192,57,43,0.5); animation: glow-red 1.8s ease-in-out infinite; }
-    .badge-idle     { background: rgba(245,230,200,0.07); color: rgba(245,230,200,0.55); border: 1px solid rgba(245,230,200,0.18); }
+  .porthole { width: 100%; height: 100%; display: block; overflow: visible; }
 
-    @keyframes glow-gold { 0%,100% { box-shadow: 0 0 6px rgba(232,197,71,0.25); } 50% { box-shadow: 0 0 22px rgba(232,197,71,0.65); } }
-    @keyframes glow-red  { 0%,100% { box-shadow: 0 0 6px rgba(232,92,74,0.25); }  50% { box-shadow: 0 0 22px rgba(232,92,74,0.65); } }
+  .spray-arm { transform-origin: 150px 150px; opacity: 0; transition: opacity .6s; }
+  .spray-arm.active { opacity: 0.5; animation: spin 2.4s linear infinite; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-    /* ── Melting clock ──────────────────────────────── */
-    .clock-wrap {
-      position: relative;
-      width: 150px;
-      height: 195px;
-      margin: 0 auto 1.4rem;
-    }
+  .fog { opacity: 0; transition: opacity 1.4s ease; }
 
-    .clock-svg { width: 100%; height: 100%; overflow: visible; }
+  .droplet { opacity: 0; }
+  .droplet.active { opacity: 0.8; animation: trickle 5s linear infinite; }
+  @keyframes trickle {
+    0%   { transform: translateY(0);    opacity: 0; }
+    8%   { opacity: 0.85; }
+    85%  { opacity: 0.5; }
+    100% { transform: translateY(60px); opacity: 0; }
+  }
 
-    .drip-group {
-      transform-origin: 75px 132px;
-    }
-    .clock-running .drip-group {
-      animation: melt 3.5s ease-in-out infinite alternate;
-    }
-    @keyframes melt {
-      from { transform: scaleY(1);    }
-      to   { transform: scaleY(1.28) translateY(2px); }
-    }
+  .door-light { opacity: 0; transition: opacity .5s; }
+  .door-light.active { opacity: 1; }
 
-    .clock-body-shadow {
-      filter: blur(4px);
-    }
+  .glass-glow { transition: fill .8s, opacity .8s; }
 
-    /* ── Program name ───────────────────────────────── */
-    .program-name {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-style: italic;
-      font-size: 1.05rem;
-      color: var(--parchment);
-      margin-bottom: 1.1rem;
-      min-height: 1.4em;
-      text-shadow: 1px 2px 6px rgba(0,0,0,0.4);
-    }
+  /* ── Digital readout ── */
+  .readout {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    z-index: 6; display: flex; align-items: center; gap: 3px;
+    filter: drop-shadow(0 0 8px rgba(111,195,232,0.35));
+  }
+  .seg-digit { position: relative; width: 20px; height: 34px; }
+  .seg { position: absolute; background: #16323e; border-radius: 1.5px; transition: background .25s, box-shadow .25s; }
+  .seg.lit { background: var(--water-bright); box-shadow: 0 0 6px 1px var(--water); }
+  .seg-a, .seg-d, .seg-g { left: 3px; width: 14px; height: 3.4px; }
+  .seg-a { top: 0; }
+  .seg-g { top: 15.3px; }
+  .seg-d { top: 30.6px; }
+  .seg-b, .seg-c, .seg-e, .seg-f { width: 3.4px; height: 14px; }
+  .seg-f, .seg-e { left: 0; }
+  .seg-b, .seg-c { right: 0; }
+  .seg-f { top: 2.5px; }
+  .seg-e { top: 17.8px; }
+  .seg-b { top: 2.5px; }
+  .seg-c { top: 17.8px; }
+  .seg-colon { width: 8px; height: 34px; position: relative; }
+  .seg-colon i { position: absolute; left: 2px; width: 4px; height: 4px; border-radius: 50%; background: #16323e; transition: background .25s, box-shadow .25s; }
+  .seg-colon i:first-child { top: 9px; }
+  .seg-colon i:last-child { top: 21px; }
+  .seg-colon.lit i { background: var(--water-bright); box-shadow: 0 0 6px 1px var(--water); }
+  .readout-cap {
+    position: absolute; left: 50%; bottom: 34%; transform: translateX(-50%);
+    z-index: 6; font-size: 0.56rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--water-bright); opacity: 0.75; text-shadow: 0 0 6px rgba(111,195,232,0.5);
+  }
 
-    /* ── Details row ────────────────────────────────── */
-    .details {
-      display: flex;
-      justify-content: center;
-      gap: 2rem;
-      margin-bottom: 1rem;
-    }
+  /* ── Flavor text ── */
+  .flavor {
+    font-family: var(--font-voice); font-style: italic; font-weight: 400;
+    font-size: 1.05rem; color: var(--ink); text-align: center;
+    margin: 0.9rem 0 1.3rem; min-height: 1.5em; max-width: 380px;
+  }
 
-    .detail-label {
-      font-size: 0.62rem;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: rgba(245,230,200,0.42);
-      margin-bottom: 0.25rem;
-    }
+  /* ── Stage strip ── */
+  .stage-strip {
+    display: flex; width: 100%; background: var(--panel); border: 1px solid var(--panel-light);
+    border-radius: 10px; padding: 0.9rem 0.5rem; margin-bottom: 0.8rem;
+  }
+  .stage { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.45rem; position: relative; }
+  .stage:not(:last-child)::after {
+    content: ''; position: absolute; top: 8px; left: 55%; width: 100%; height: 2px;
+    background: var(--panel-light); z-index: 0;
+  }
+  .stage-dot {
+    width: 16px; height: 16px; border-radius: 50%; background: var(--bg);
+    border: 2px solid var(--panel-light); position: relative; z-index: 1;
+    transition: background .4s, border-color .4s, box-shadow .4s;
+  }
+  .stage.lit .stage-dot { background: var(--water); border-color: var(--water); box-shadow: 0 0 9px 1px color-mix(in srgb, var(--water) 60%, transparent); }
+  .stage.done .stage-dot { background: var(--water-bright); border-color: var(--water-bright); }
+  .stage.finished-all .stage-dot { background: var(--warm); border-color: var(--warm); box-shadow: 0 0 9px 1px color-mix(in srgb, var(--warm) 55%, transparent); }
+  .stage.err .stage-dot { background: var(--error); border-color: var(--error); animation: blink 0.8s ease-in-out infinite; }
+  .stage-label { font-size: 0.56rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint); text-align: center; transition: color .4s; }
+  .stage.lit .stage-label, .stage.done .stage-label { color: var(--ink); }
+  .stage.finished-all .stage-label { color: var(--warm); }
 
-    .detail-value {
-      font-size: 0.95rem;
-      color: var(--parchment);
-    }
+  /* ── Info strip ── */
+  .info-strip {
+    display: flex; width: 100%; gap: 0.6rem;
+  }
+  .info-item {
+    flex: 1; background: var(--panel); border: 1px solid var(--panel-light); border-radius: 10px;
+    padding: 0.6rem 0.8rem; text-align: center;
+  }
+  .info-label { font-size: 0.56rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 0.3rem; }
+  .info-val { font-size: 0.82rem; color: var(--ink); font-variant-numeric: tabular-nums; }
 
-    /* ── Candle progress ────────────────────────────── */
-    .candle-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin: 0 auto 1.1rem;
-      transition: opacity 0.4s;
-    }
-
-    .candle-wick {
-      width: 2px;
-      height: 10px;
-      background: #c9a04a;
-      border-radius: 1px;
-    }
-
-    .candle-body {
-      width: 22px;
-      height: 72px;
-      background: rgba(245,230,200,0.1);
-      border: 1px solid rgba(245,230,200,0.2);
-      border-radius: 2px;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .candle-fill {
-      position: absolute;
-      bottom: 0; left: 0; right: 0;
-      background: linear-gradient(180deg, #e8c547 0%, #c49a2a 100%);
-      transition: height 1.2s ease;
-      border-radius: 0;
-    }
-
-    /* ── Timestamp ──────────────────────────────────── */
-    .ts {
-      font-size: 0.72rem;
-      color: rgba(245,230,200,0.38);
-      font-style: italic;
-      margin-top: 0.25rem;
-    }
-
-    .err-msg {
-      font-size: 0.75rem;
-      color: #e85c4a;
-      font-style: italic;
-      margin-top: 0.4rem;
-      word-break: break-all;
-    }
-
-    /* ── Ants (Dalí motif) ──────────────────────────── */
-    .ant {
-      position: fixed;
-      z-index: 5;
-      bottom: 27.2vh;
-      opacity: 0.55;
-    }
-
-    .ant-1 { animation: ant-march 32s linear infinite; }
-    .ant-2 { animation: ant-march 48s linear infinite; animation-delay: -14s; bottom: 27.6vh; }
-    .ant-3 { animation: ant-march 39s linear infinite; animation-delay: -28s; bottom: 26.8vh; }
-    .ant-4 { animation: ant-march 55s linear infinite; animation-delay: -7s;  bottom: 27.0vh; }
-
-    @keyframes ant-march {
-      0%     { left: -30px;             transform: scaleX(1); }
-      49.99% { left: calc(100vw + 30px); transform: scaleX(1); }
-      50%    { left: calc(100vw + 30px); transform: scaleX(-1); }
-      100%   { left: -30px;             transform: scaleX(-1); }
-    }
-  </style>
+  .err-msg {
+    margin-top: 0.9rem; font-size: 0.74rem; color: var(--error); text-align: center; max-width: 380px;
+  }
+</style>
 </head>
 <body>
 
-  <!-- Ants -->
-  <svg class="ant ant-1" width="20" height="12" viewBox="0 0 20 12" fill="#2c1a0e">
-    <ellipse cx="3.5" cy="6" rx="3" ry="3.5"/>
-    <ellipse cx="10" cy="6" rx="3.5" ry="2.8"/>
-    <ellipse cx="17" cy="5.5" rx="3" ry="3.2"/>
-    <line x1="7" y1="5" x2="5" y2="1.5" stroke="#2c1a0e" stroke-width="0.9"/>
-    <line x1="7" y1="7" x2="5" y2="10.5" stroke="#2c1a0e" stroke-width="0.9"/>
-    <line x1="10" y1="4" x2="8.5" y2="1" stroke="#2c1a0e" stroke-width="0.9"/>
-    <line x1="10" y1="4" x2="11.5" y2="1" stroke="#2c1a0e" stroke-width="0.9"/>
-    <line x1="10" y1="8" x2="8.5" y2="11" stroke="#2c1a0e" stroke-width="0.9"/>
-    <line x1="10" y1="8" x2="11.5" y2="11" stroke="#2c1a0e" stroke-width="0.9"/>
-    <line x1="19" y1="3.5" x2="21" y2="1" stroke="#2c1a0e" stroke-width="0.8"/>
-    <line x1="18.5" y1="3" x2="19.5" y2="0" stroke="#2c1a0e" stroke-width="0.8"/>
-  </svg>
-  <svg class="ant ant-2" width="16" height="10" viewBox="0 0 20 12" fill="#3a2010">
-    <ellipse cx="3.5" cy="6" rx="3" ry="3.5"/>
-    <ellipse cx="10" cy="6" rx="3.5" ry="2.8"/>
-    <ellipse cx="17" cy="5.5" rx="3" ry="3.2"/>
-    <line x1="7" y1="5" x2="5" y2="1.5" stroke="#3a2010" stroke-width="0.9"/>
-    <line x1="7" y1="7" x2="5" y2="10.5" stroke="#3a2010" stroke-width="0.9"/>
-    <line x1="10" y1="4" x2="8.5" y2="1" stroke="#3a2010" stroke-width="0.9"/>
-    <line x1="10" y1="8" x2="8.5" y2="11" stroke="#3a2010" stroke-width="0.9"/>
-    <line x1="19" y1="3.5" x2="21" y2="1" stroke="#3a2010" stroke-width="0.8"/>
-  </svg>
-  <svg class="ant ant-3" width="18" height="11" viewBox="0 0 20 12" fill="#2c1a0e">
-    <ellipse cx="3.5" cy="6" rx="3" ry="3.5"/>
-    <ellipse cx="10" cy="6" rx="3.5" ry="2.8"/>
-    <ellipse cx="17" cy="5.5" rx="3" ry="3.2"/>
-    <line x1="7" y1="5" x2="5" y2="1.5" stroke="#2c1a0e" stroke-width="0.9"/>
-    <line x1="7" y1="7" x2="5" y2="10.5" stroke="#2c1a0e" stroke-width="0.9"/>
-    <line x1="10" y1="4" x2="11.5" y2="1" stroke="#2c1a0e" stroke-width="0.9"/>
-    <line x1="10" y1="8" x2="11.5" y2="11" stroke="#2c1a0e" stroke-width="0.9"/>
-    <line x1="19" y1="3.5" x2="21" y2="1" stroke="#2c1a0e" stroke-width="0.8"/>
-  </svg>
-  <svg class="ant ant-4" width="14" height="9" viewBox="0 0 20 12" fill="#3a2010">
-    <ellipse cx="3.5" cy="6" rx="3" ry="3.5"/>
-    <ellipse cx="10" cy="6" rx="3.5" ry="2.8"/>
-    <ellipse cx="17" cy="5.5" rx="3" ry="3.2"/>
-    <line x1="7" y1="5" x2="5" y2="1.5" stroke="#3a2010" stroke-width="0.9"/>
-    <line x1="7" y1="7" x2="5" y2="10.5" stroke="#3a2010" stroke-width="0.9"/>
-    <line x1="10" y1="4" x2="8.5" y2="1" stroke="#3a2010" stroke-width="0.9"/>
-    <line x1="10" y1="8" x2="8.5" y2="11" stroke="#3a2010" stroke-width="0.9"/>
-  </svg>
+<a class="home" href="http://192.168.1.183:8080/">← Home</a>
 
+<header>
   <h1>What's Darren Doing?</h1>
+  <div class="status-pill" id="status-pill"><span class="lamp"></span><span id="status-text">Waking up&hellip;</span></div>
+</header>
 
-  <div class="card" id="card">
-    <div class="badge badge-idle" id="badge">Summoning first vision...</div>
+<main>
+  <div class="porthole-wrap">
+    <div class="steam" id="steam"><span></span><span></span><span></span></div>
 
-    <!-- Melting clock -->
-    <div class="clock-wrap" id="clock-wrap">
-      <svg class="clock-svg" viewBox="0 0 150 200" xmlns="http://www.w3.org/2000/svg">
-        <!-- Ground shadow -->
-        <ellipse cx="75" cy="196" rx="42" ry="6" fill="rgba(0,0,0,0.18)"/>
+    <svg class="porthole" viewBox="0 0 300 300">
+      <defs>
+        <radialGradient id="glassGrad" cx="42%" cy="38%" r="75%">
+          <stop offset="0%" stop-color="#1c262b"/>
+          <stop offset="55%" stop-color="#0f1417"/>
+          <stop offset="100%" stop-color="#05080a"/>
+        </radialGradient>
+        <linearGradient id="bezelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#c4c8cd"/>
+          <stop offset="30%" stop-color="#7d828a"/>
+          <stop offset="55%" stop-color="#42464c"/>
+          <stop offset="100%" stop-color="#2a2d32"/>
+        </linearGradient>
+        <radialGradient id="doorLightGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff6dd" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#fff6dd" stop-opacity="0"/>
+        </radialGradient>
+        <clipPath id="glassClip"><circle cx="150" cy="150" r="116"/></clipPath>
+      </defs>
 
-        <!-- Melting drip (below clock) -->
-        <g class="drip-group" id="drip-group">
-          <path d="M 53 131 L 54 152 Q 62 188 75 193 Q 88 188 96 152 L 97 131 Z"
-                fill="#b88820"/>
-          <rect x="53" y="127" width="44" height="8" rx="1" fill="#b88820"/>
+      <!-- outer bezel -->
+      <circle cx="150" cy="150" r="146" fill="url(#bezelGrad)"/>
+      <circle cx="150" cy="150" r="146" fill="none" stroke="#171a1d" stroke-width="2"/>
+      <!-- rivets -->
+      <circle cx="150" cy="14"  r="4" fill="#1d2023"/><circle cx="150" cy="14" r="1.6" fill="#8a8f96"/>
+      <circle cx="150" cy="286" r="4" fill="#1d2023"/><circle cx="150" cy="286" r="1.6" fill="#8a8f96"/>
+      <circle cx="14" cy="150"  r="4" fill="#1d2023"/><circle cx="14" cy="150" r="1.6" fill="#8a8f96"/>
+      <circle cx="286" cy="150" r="4" fill="#1d2023"/><circle cx="286" cy="150" r="1.6" fill="#8a8f96"/>
+      <!-- inner ring -->
+      <circle cx="150" cy="150" r="122" fill="#14171a"/>
+      <circle cx="150" cy="150" r="119" fill="none" stroke="#4b4f56" stroke-width="1.5"/>
+
+      <!-- glass -->
+      <circle cx="150" cy="150" r="116" fill="url(#glassGrad)"/>
+
+      <g clip-path="url(#glassClip)">
+        <!-- spray arm silhouette -->
+        <g class="spray-arm" id="sprayArm">
+          <ellipse cx="150" cy="150" rx="6" ry="6" fill="#000" opacity="0.5"/>
+          <g fill="#000" opacity="0.45">
+            <path d="M150 150 L150 60 Q158 60 158 72 L154 145 Z"/>
+            <path d="M150 150 L214 194 Q210 200 200 196 L148 158 Z"/>
+            <path d="M150 150 L92 200 Q86 195 91 187 L146 152 Z"/>
+          </g>
         </g>
 
-        <!-- Clock body outer -->
-        <ellipse cx="75" cy="70" rx="66" ry="65" fill="#c4952a"/>
+        <!-- door open light leak -->
+        <ellipse class="door-light" id="doorLight" cx="150" cy="150" rx="116" ry="116" fill="url(#doorLightGrad)"/>
 
-        <!-- Subtle worn texture ring -->
-        <ellipse cx="75" cy="70" rx="66" ry="65" fill="none" stroke="#8b6500" stroke-width="2"/>
-        <ellipse cx="75" cy="70" rx="61" ry="60" fill="none" stroke="rgba(255,220,100,0.18)" stroke-width="1"/>
+        <!-- condensation fog -->
+        <circle class="fog" id="fog" cx="150" cy="150" r="116" fill="#dfe9ec"/>
 
-        <!-- Clock face -->
-        <ellipse cx="75" cy="70" rx="56" ry="56" fill="#f5e6c8"/>
-        <ellipse cx="75" cy="70" rx="54" ry="54" fill="none" stroke="rgba(139,94,58,0.25)" stroke-width="1"/>
-
-        <!-- Hour markers -->
-        <g stroke="#8b5e1a" stroke-linecap="round">
-          <!-- 12 --><line x1="75" y1="19" x2="75" y2="32" stroke-width="2.5"/>
-          <!-- 3  --><line x1="126" y1="70" x2="113" y2="70" stroke-width="2.5"/>
-          <!-- 6  --><line x1="75" y1="121" x2="75" y2="108" stroke-width="2.5"/>
-          <!-- 9  --><line x1="24" y1="70" x2="37" y2="70" stroke-width="2.5"/>
-          <!-- 1  --><line x1="106" y1="28" x2="100" y2="38" stroke-width="1.5"/>
-          <!-- 2  --><line x1="122" y1="46" x2="113" y2="51" stroke-width="1.5"/>
-          <!-- 4  --><line x1="122" y1="94" x2="113" y2="89" stroke-width="1.5"/>
-          <!-- 5  --><line x1="106" y1="112" x2="100" y2="102" stroke-width="1.5"/>
-          <!-- 7  --><line x1="44" y1="112" x2="50" y2="102" stroke-width="1.5"/>
-          <!-- 8  --><line x1="28" y1="94" x2="37" y2="89" stroke-width="1.5"/>
-          <!-- 10 --><line x1="28" y1="46" x2="37" y2="51" stroke-width="1.5"/>
-          <!-- 11 --><line x1="44" y1="28" x2="50" y2="38" stroke-width="1.5"/>
+        <!-- droplets -->
+        <g id="droplets">
+          <ellipse class="droplet" cx="95"  cy="60"  rx="2.6" ry="5" fill="#cdeeff" opacity="0.7" style="animation-delay:-0.2s"/>
+          <ellipse class="droplet" cx="140" cy="45"  rx="2.2" ry="4.2" fill="#cdeeff" opacity="0.7" style="animation-delay:-1.6s"/>
+          <ellipse class="droplet" cx="185" cy="65"  rx="3"   ry="5.6" fill="#cdeeff" opacity="0.7" style="animation-delay:-3.1s"/>
+          <ellipse class="droplet" cx="70"  cy="110" rx="2.4" ry="4.6" fill="#cdeeff" opacity="0.7" style="animation-delay:-2.3s"/>
+          <ellipse class="droplet" cx="220" cy="100" rx="2.6" ry="5"   fill="#cdeeff" opacity="0.7" style="animation-delay:-4.2s"/>
+          <ellipse class="droplet" cx="115" cy="80"  rx="2"   ry="3.8" fill="#cdeeff" opacity="0.6" style="animation-delay:-0.8s"/>
         </g>
+      </g>
 
-        <!-- Hour hand (pointing ~10) -->
-        <line x1="75" y1="70" x2="54" y2="40" stroke="#3a2010" stroke-width="3.5" stroke-linecap="round"/>
-        <!-- Minute hand (pointing ~2) -->
-        <line x1="75" y1="70" x2="100" y2="42" stroke="#3a2010" stroke-width="2.5" stroke-linecap="round"/>
-        <!-- Second hand -->
-        <line x1="75" y1="80" x2="75" y2="28" stroke="#a83220" stroke-width="1.2" stroke-linecap="round"/>
+      <!-- glass rim highlight -->
+      <circle cx="150" cy="150" r="116" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+      <ellipse cx="112" cy="95" rx="46" ry="26" fill="rgba(255,255,255,0.05)" transform="rotate(-30 112 95)"/>
+    </svg>
 
-        <!-- Center boss -->
-        <circle cx="75" cy="70" r="5" fill="#3a2010"/>
-        <circle cx="75" cy="70" r="2.5" fill="#c4952a"/>
-
-        <!-- Time remaining -->
-        <text id="clock-time" x="75" y="98"
-              text-anchor="middle"
-              font-family="Playfair Display, Georgia, serif"
-              font-size="20" font-weight="700" fill="#3a2010">--:--</text>
-        <text x="75" y="113"
-              text-anchor="middle"
-              font-family="Georgia, serif"
-              font-size="9" font-style="italic" fill="#7a4a18">remaining</text>
-      </svg>
-    </div>
-
-    <div class="program-name" id="program-name">Darren dreams of cleanliness&hellip;</div>
-
-    <div class="details">
-      <div class="detail">
-        <div class="detail-label">Door</div>
-        <div class="detail-value" id="door-val">&mdash;</div>
-      </div>
-      <div class="detail">
-        <div class="detail-label">Progress</div>
-        <div class="detail-value" id="progress-val">&mdash;</div>
-      </div>
-    </div>
-
-    <!-- Candle progress (visible when running) -->
-    <div class="candle-wrap" id="candle-wrap" style="opacity:0; pointer-events:none">
-      <div class="candle-wick"></div>
-      <div class="candle-body">
-        <div class="candle-fill" id="candle-fill" style="height:0%"></div>
-      </div>
-    </div>
-
-    <div class="ts" id="ts">awaiting first vision&hellip;</div>
-    <div class="err-msg" id="err-msg" style="display:none"></div>
+    <div class="readout" id="readout"></div>
+    <div class="readout-cap" id="readoutCap">remaining</div>
   </div>
 
-  <script>
-    const STATE_LABELS = {
-      Inactive:      ['Darren sleeps',              'idle'],
-      Ready:         ['Darren awaits',              'idle'],
-      Run:           ['Darren toils',               'running'],
-      DelayedStart:  ['Darren bides his time',      'idle'],
-      Pause:         ['Darren pauses, mid-dream',   'idle'],
-      ActionRequired:['Darren demands attention',   'error'],
-      Finished:      ['The cleansing is complete',  'finished'],
-      Error:         ['Darren weeps',               'error'],
-      Aborting:      ['Darren relents',             'idle'],
-      unknown:       ['Darren is unknowable',       'idle'],
-    };
+  <div class="flavor" id="flavor">Darren stirs&hellip;</div>
 
-    const PHASE_LABELS = {
-      PreRinse:    'Darren prepares himself',
-      MainWash:    'Darren toils mightily',
-      FinalRinse:  'Darren purifies',
-      Drying:      'Darren contemplates',
-      None:        null,
-    };
+  <div class="stage-strip" id="stageStrip">
+    <div class="stage" data-stage="PreRinse"><div class="stage-dot"></div><div class="stage-label">Pre-Rinse</div></div>
+    <div class="stage" data-stage="MainWash"><div class="stage-dot"></div><div class="stage-label">Wash</div></div>
+    <div class="stage" data-stage="FinalRinse"><div class="stage-dot"></div><div class="stage-label">Rinse</div></div>
+    <div class="stage" data-stage="Drying"><div class="stage-dot"></div><div class="stage-label">Dry</div></div>
+  </div>
 
-    const PROGRAM_LABELS = {
-      Auto:           'Auto',
-      Eco:            'Eco',
-      'Intensive 70°':'Intensive 70°',
-      'Quick 60°':    'Quick 60°',
-      'Machine Care': 'Machine Care',
-      'Night Wash':   'Night Wash',
-      'Pre-Rinse':    'Pre-Rinse',
-      'Quick 45°':    'Quick 45°',
-      'Mixed Load':   'Mixed Load',
-      'Quick Dry':    'Quick Dry',
-      'Super 60°':    'Super 60°',
-    };
+  <div class="info-strip">
+    <div class="info-item"><div class="info-label">Door</div><div class="info-val" id="doorVal">—</div></div>
+    <div class="info-item"><div class="info-label">Program</div><div class="info-val" id="programVal">—</div></div>
+    <div class="info-item"><div class="info-label">Last seen</div><div class="info-val" id="tsVal">—</div></div>
+  </div>
 
-    const DOOR_LABELS = {
-      Open:   '⧆ Open',
-      Closed: '▣ Shut',
-      Locked: '▣ Sealed',
-    };
+  <div class="err-msg" id="errMsg" style="display:none"></div>
+</main>
 
-    function fmtTime(secs) {
-      if (secs == null) return '--:--';
-      const h = Math.floor(secs / 3600);
-      const m = Math.floor((secs % 3600) / 60);
-      const s = secs % 60;
-      if (h > 0) return h + 'h ' + String(m).padStart(2, '0') + 'm';
-      return String(m) + ':' + String(s).padStart(2, '0');
+<script>
+  const STAGES = ['PreRinse', 'MainWash', 'FinalRinse', 'Drying'];
+
+  const STATUS_LABEL = {
+    Inactive: 'Idle', Ready: 'Ready', DelayedStart: 'Delayed start', Run: 'Running',
+    Pause: 'Paused', ActionRequired: 'Needs attention', Finished: 'Finished',
+    Error: 'Error', Aborting: 'Aborting',
+  };
+
+  const PROGRAM_LABEL = {
+    Auto: 'Auto', Eco: 'Eco', 'Intensive 70°': 'Intensive 70°', 'Quick 60°': 'Quick 60°',
+    'Machine Care': 'Machine Care', 'Night Wash': 'Night Wash', 'Pre-Rinse': 'Pre-Rinse',
+    'Quick 45°': 'Quick 45°', 'Mixed Load': 'Mixed Load', 'Quick Dry': 'Quick Dry', 'Super 60°': 'Super 60°',
+  };
+
+  const FLAVOR = {
+    Inactive:       ['Darren is resting.'],
+    Ready:          ['Darren awaits the dishes.', 'Darren stands ready.'],
+    DelayedStart:   ['Darren is procrastinating — on purpose.'],
+    Pause:          ['Darren paused for a breather.'],
+    ActionRequired: ['Darren needs a word with you.'],
+    Finished:       ['Darren has triumphed.', 'The dishes are transformed.'],
+    Error:          ['Darren has had an incident.'],
+    Aborting:       ['Darren is giving up, gracefully.'],
+    unknown:        ['Darren is unaccounted for.'],
+  };
+
+  const PHASE_FLAVOR = {
+    PreRinse:   'Darren is limbering up.',
+    MainWash:   'Darren is elbow-deep in it.',
+    FinalRinse: 'Darren is rinsing off the evidence.',
+    Drying:     'Darren is contemplating, damply.',
+  };
+
+  const SEG = {
+    '0': ['a','b','c','d','e','f'], '1': ['b','c'], '2': ['a','b','g','e','d'],
+    '3': ['a','b','g','c','d'],     '4': ['f','g','b','c'], '5': ['a','f','g','c','d'],
+    '6': ['a','f','g','e','c','d'], '7': ['a','b','c'], '8': ['a','b','c','d','e','f','g'],
+    '9': ['a','b','c','d','f','g'], '-': ['g'],
+  };
+
+  function digitEl(ch, alive) {
+    const lit = SEG[ch] || [];
+    const box = document.createElement('div');
+    box.className = 'seg-digit';
+    ['a','b','c','d','e','f','g'].forEach(s => {
+      const seg = document.createElement('div');
+      seg.className = 'seg seg-' + s + (alive && lit.includes(s) ? ' lit' : '');
+      box.appendChild(seg);
+    });
+    return box;
+  }
+
+  function colonEl(lit) {
+    const box = document.createElement('div');
+    box.className = 'seg-colon' + (lit ? ' lit' : '');
+    box.innerHTML = '<i></i><i></i>';
+    return box;
+  }
+
+  function timeChars(secs) {
+    if (secs == null) return ['-', '-', ':', '-', '-'];
+    secs = Math.max(0, Math.round(secs));
+    if (secs >= 3600) {
+      const h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60);
+      return [String(h), ':', ...String(m).padStart(2, '0').split('')];
     }
+    const m = Math.floor(secs / 60), s = secs % 60;
+    return [...String(m).padStart(2, '0').split(''), ':', ...String(s).padStart(2, '0').split('')];
+  }
 
-    function fmtAge(ts) {
-      if (!ts) return 'never';
-      const s = Math.round(Date.now() / 1000 - ts);
-      if (s < 5)    return 'just now';
-      if (s < 60)   return s + 's ago';
-      if (s < 3600) return Math.floor(s / 60) + 'm ago';
-      return Math.floor(s / 3600) + 'h ago';
+  function renderReadout(secs, alive) {
+    const box = document.getElementById('readout');
+    box.innerHTML = '';
+    timeChars(secs).forEach(ch => {
+      box.appendChild(ch === ':' ? colonEl(alive) : digitEl(ch, alive));
+    });
+  }
+
+  function fmtAge(ts) {
+    if (!ts) return 'never';
+    const s = Math.round(Date.now() / 1000 - ts);
+    if (s < 5) return 'just now';
+    if (s < 60) return s + 's ago';
+    if (s < 3600) return Math.floor(s / 60) + 'm ago';
+    return Math.floor(s / 3600) + 'h ago';
+  }
+
+  let _state = null;
+
+  function render(state) {
+    _state = state;
+    const op = state.operation_state || 'unknown';
+    const isRunning = op === 'Run';
+    const isFinished = op === 'Finished';
+    const isError = op === 'Error' || op === 'ActionRequired';
+    const isDoorOpen = state.door_state === 'Open';
+    const alive = !!state.connected;
+
+    // status pill
+    const pill = document.getElementById('status-pill');
+    const cls = !alive ? '' : isRunning ? 'running' : isFinished ? 'finished' : isError ? 'error' : '';
+    pill.className = 'status-pill' + (cls ? ' ' + cls : '');
+    document.getElementById('status-text').textContent = alive
+      ? (STATUS_LABEL[op] || op) + (isDoorOpen ? ' · Door open' : '')
+      : 'Offline';
+
+    // porthole atmosphere
+    document.getElementById('steam').classList.toggle('active', isRunning);
+    document.getElementById('sprayArm').classList.toggle('active', isRunning);
+    document.getElementById('doorLight').classList.toggle('active', isDoorOpen);
+    document.querySelectorAll('.droplet').forEach(d => d.classList.toggle('active', isRunning));
+
+    const fog = document.getElementById('fog');
+    if (!alive) { fog.style.opacity = 0; }
+    else if (isRunning) { fog.style.opacity = Math.min(0.5, 0.12 + (state.progress || 0) / 100 * 0.38); }
+    else { fog.style.opacity = 0; }
+
+    // readout
+    renderReadout(isRunning ? state.remaining_seconds : (isFinished ? 0 : null), alive);
+    document.getElementById('readoutCap').textContent = isFinished ? 'complete' : isDoorOpen && !isRunning ? 'door open' : 'remaining';
+
+    // flavor text
+    let flavor;
+    if (!alive) flavor = 'Darren has gone quiet.';
+    else if (isDoorOpen && !isRunning) flavor = "The door's open — Darren's airing out.";
+    else if (isRunning && state.program_phase && PHASE_FLAVOR[state.program_phase]) flavor = PHASE_FLAVOR[state.program_phase];
+    else flavor = (FLAVOR[op] || FLAVOR.unknown)[0];
+    document.getElementById('flavor').textContent = flavor;
+
+    // stage strip
+    const activeIdx = STAGES.indexOf(state.program_phase);
+    document.querySelectorAll('.stage').forEach((el, i) => {
+      el.classList.remove('lit', 'done', 'err', 'finished-all');
+      if (isFinished) el.classList.add('finished-all');
+      else if (isError) { if (i === activeIdx) el.classList.add('err'); else if (i < activeIdx) el.classList.add('done'); }
+      else if (isRunning) { if (i === activeIdx) el.classList.add('lit'); else if (i < activeIdx) el.classList.add('done'); }
+    });
+
+    // info strip
+    document.getElementById('doorVal').textContent = state.door_state || '—';
+    document.getElementById('programVal').textContent = (state.program && (PROGRAM_LABEL[state.program] || state.program)) || '—';
+    document.getElementById('tsVal').textContent = fmtAge(state.last_updated);
+
+    // error message
+    const errEl = document.getElementById('errMsg');
+    if (state.error) { errEl.textContent = state.error; errEl.style.display = ''; }
+    else errEl.style.display = 'none';
+  }
+
+  function tick() {
+    if (!_state) return;
+    if (_state.operation_state === 'Run' && _state.connected && _state.remaining_seconds != null) {
+      const elapsed = Date.now() / 1000 - _state.last_updated;
+      const live = Math.max(0, _state.remaining_seconds - elapsed);
+      renderReadout(live, true);
     }
+    document.getElementById('tsVal').textContent = fmtAge(_state.last_updated);
+  }
 
-    let _lastState = null;
-
-    function render(state) {
-      _lastState = state;
-      const op = state.operation_state || 'unknown';
-      const [label, cls] = STATE_LABELS[op] || [op, 'idle'];
-
-      const badge = document.getElementById('badge');
-      badge.textContent = label;
-      badge.className = 'badge badge-' + cls;
-
-      const isRunning = (cls === 'running');
-      const clockWrap = document.getElementById('clock-wrap');
-      clockWrap.className = 'clock-wrap' + (isRunning ? ' clock-running' : '');
-
-      document.getElementById('clock-time').textContent = fmtTime(state.remaining_seconds);
-
-      const phase = state.program_phase;
-      const prog = state.program;
-      const progEl = document.getElementById('program-name');
-      const phaseLabel = phase && PHASE_LABELS[phase];
-      if (isRunning && phaseLabel) {
-        progEl.textContent = phaseLabel + '…';
-      } else if (prog) {
-        progEl.textContent = '— ' + (PROGRAM_LABELS[prog] || prog) + ' —';
-      } else if (op === 'Finished') {
-        progEl.textContent = 'The dishes are transformed.';
-      } else if (op === 'Inactive' || op === 'Ready') {
-        progEl.textContent = 'Darren dreams of cleanliness…';
-      } else {
-        progEl.textContent = '';
-      }
-
-      const door = state.door_state;
-      document.getElementById('door-val').textContent = DOOR_LABELS[door] || door || '—';
-
-      const pct = state.progress;
-      document.getElementById('progress-val').textContent = pct != null ? pct + '%' : '—';
-
-      const candle = document.getElementById('candle-wrap');
-      if (isRunning && pct != null) {
-        candle.style.opacity = '1';
-        candle.style.pointerEvents = '';
-        document.getElementById('candle-fill').style.height = pct + '%';
-      } else {
-        candle.style.opacity = '0';
-        candle.style.pointerEvents = 'none';
-      }
-
-      const errEl = document.getElementById('err-msg');
-      if (state.error) {
-        errEl.textContent = state.error;
-        errEl.style.display = '';
-      } else {
-        errEl.style.display = 'none';
-      }
+  async function poll() {
+    try {
+      const r = await fetch('/api/status');
+      const state = await r.json();
+      render(state);
+    } catch (e) {
+      render({ connected: false });
+      document.getElementById('errMsg').textContent = 'Connection lost: ' + e.message;
+      document.getElementById('errMsg').style.display = '';
     }
+  }
 
-    function tickTs() {
-      if (_lastState) {
-        document.getElementById('ts').textContent =
-          'Last whisper: ' + fmtAge(_lastState.last_updated);
-      }
-    }
-
-    async function poll() {
-      try {
-        const r = await fetch('/api/status');
-        const state = await r.json();
-        render(state);
-      } catch (e) {
-        const errEl = document.getElementById('err-msg');
-        errEl.textContent = 'Connection lost: ' + e.message;
-        errEl.style.display = '';
-      }
-    }
-
-    poll();
-    setInterval(poll, 5000);
-    setInterval(tickTs, 1000);
-  </script>
+  poll();
+  setInterval(poll, 5000);
+  setInterval(tick, 1000);
+</script>
 </body>
 </html>
